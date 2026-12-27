@@ -2,7 +2,7 @@
 name = "ingestion"
 path = "components/ingestion"
 url = "https://github.com/D-Dedenbach/poli-ingestion.git"
-rev = "a4d306630717665ba976931b72f4d78c5f79dbd2"
+rev = "45c7bd15aaf412a25c28ed59d94d6ae6b205424a"
 test = ["uv", "run", "pytest", "tests/pipeline"]
 provides = ["raw", "pdf"]
 consumes = []
