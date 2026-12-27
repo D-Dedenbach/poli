@@ -1,0 +1,25 @@
+name = "marts"
+version = "1.0"
+provider = "transform"
+schema = "dev"
+# TSTZ = TIMESTAMP WITH TIME ZONE
+
+[tables.app_poll_outcome]
+poll_id = "BIGINT"
+poll_type = "VARCHAR"
+meeting_date = "TSTZ"
+adopted = "VARCHAR" # 'Vedtaget' | 'Forkastet'
+case_step_title = "VARCHAR"
+case_step_type = "VARCHAR"
+case_title_short = "VARCHAR"
+case_category = "VARCHAR"
+case_reasoning = "VARCHAR"
+case_status = "VARCHAR"
+for_against_votes = "JSON"
+absent_votes = "JSON"
+for_against_proportionality = "DOUBLE"
+total_for_votes = "HUGEINT"
+total_against_votes = "HUGEINT"
+total_absent_votes = "HUGEINT"
+total_abstain_votes = "HUGEINT"
+total_for_against_array = "JSON"

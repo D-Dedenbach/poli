@@ -4,7 +4,7 @@ High-level architecture of the application. Per Constitution Principle V, this f
 
 ## Overview
 
-The application loads voting data from the Danish Parliament (Folketinget) OData API into DuckDB (ELT), transforms it with dbt, and serves it through a FastAPI backend to a Reflex web app. A PDF ingest pipeline for case documents is specified but not yet built.
+The application loads voting data from the Danish Parliament (Folketinget) OData API into DuckDB (ELT), transforms it with dbt, and serves it through a FastAPI backend to a Reflex web app. A streaming PDF ingest pipeline (download worker time-gated per FR-026, extraction worker 24/7, sequential) is implemented in `document_extraction/`; see `specs/001_pdf_ingest_pipeline/plan.md`.
 
 ## High-Level Diagram
 
@@ -17,14 +17,14 @@ flowchart TD
 
     subgraph ingest["Ingestion (Python)"]
         DLT["'dlt_pipelines/<br/>ingest_dlt.py + sources.py'"]
-        EXTRACT["'document_extraction/<br/>PDF download + parse markitdown'"]
+        EXTRACT["'document_extraction/<br/>download_worker + extraction_worker<br/>pymupdf4llm per-page Markdown'"]
     end
 
     subgraph db["DuckDB: data/data.duckdb"]
         RAW[("'raw schema<br/>31 tables, as loaded by dlt'")]
         DEV[("'dev schema dbt views<br/>stg_ -> int_ -> app_'")]
         SEED[("'dev_raw.party_display<br/>dbt seed'")]
-        PDFTXT[("'extracted PDF text<br/>planned'")]
+        PDFTXT[("'pdf schema: document_version,<br/>processing_attempt (append-only)'")]
     end
 
     DBT["'dbt/<br/>staging -> intermediary -> app'"]
@@ -42,7 +42,6 @@ flowchart TD
     RAW -.->|"'file URLs'"| EXTRACT
     PDFTXT -.-> DBT
 
-    style EXTRACT stroke-dasharray: 5 5
     style PDFTXT stroke-dasharray: 5 5
     style PDF stroke-dasharray: 5 5
     style CLS stroke-dasharray: 5 5

@@ -20,4 +20,12 @@ dependencies = [
     "tqdm>=4.67.3",
     "jupyterlab>=4.2.0",
     "ipykernel>=6.29.0",
+    "markitdown[all]>=0.1.5",
+    "pymupdf4llm>=2.2",
+    "specify-cli>=1.5.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
 ]

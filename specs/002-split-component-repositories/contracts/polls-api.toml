@@ -1,0 +1,26 @@
+name = "polls-api"
+version = "1.0"
+provider = "api"
+endpoint = "GET /polls/latest"
+# Response: JSON array ordered by meeting_date desc, poll_id desc.
+# Query: skip (int >= 0, default 0), limit (int <= 100, default 20).
+
+[fields]
+poll_id = "integer"
+poll_type = "string"
+meeting_date = "datetime-string"
+adopted = "string" # 'Vedtaget' | 'Forkastet'
+case_step_title = "string"
+case_step_type = "string"
+case_title_short = "string"
+case_category = "string"
+case_reasoning = "string"
+case_status = "string"
+for_against_votes = "json-string"
+absent_votes = "json-string"
+for_against_proportionality = "number"
+total_for_votes = "integer"
+total_against_votes = "integer"
+total_absent_votes = "integer"
+total_abstain_votes = "integer"
+total_for_against_array = "json-string"

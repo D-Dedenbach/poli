@@ -1,0 +1,233 @@
+name = "raw"
+version = "1.0"
+provider = "ingestion"
+schema = "raw"
+# TSTZ = TIMESTAMP WITH TIME ZONE
+
+[tables.actor_actor]
+id = "BIGINT"
+fraakt_rid = "BIGINT"
+tilakt_rid = "BIGINT"
+rolleid = "BIGINT"
+startdato = "TSTZ"
+slutdato = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.actor_actor_roles]
+id = "BIGINT"
+rolle = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.actor_types]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.actors]
+id = "BIGINT"
+typeid = "BIGINT"
+gruppenavnkort = "VARCHAR"
+navn = "VARCHAR"
+fornavn = "VARCHAR"
+efternavn = "VARCHAR"
+biografi = "VARCHAR"
+periodeid = "BIGINT"
+startdato = "TSTZ"
+slutdato = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.case]
+id = "BIGINT"
+typeid = "BIGINT"
+statusid = "BIGINT"
+kategoriid = "BIGINT"
+periodeid = "BIGINT"
+titel = "VARCHAR"
+titelkort = "VARCHAR"
+offentlighedskode = "VARCHAR"
+nummer = "VARCHAR"
+nummerprefix = "VARCHAR"
+nummerpostfix = "VARCHAR"
+resume = "VARCHAR"
+statsbudgetsag = "BOOLEAN"
+begrundelse = "VARCHAR"
+paragraf = "VARCHAR"
+paragrafnummer = "BIGINT"
+"afg_relse" = "VARCHAR"
+"afg_relsesdato" = "TSTZ"
+"afg_relsesresultatkode" = "VARCHAR"
+afstemningskonklusion = "VARCHAR"
+deltundersagid = "BIGINT"
+fremsatundersagid = "BIGINT"
+lovnummer = "VARCHAR"
+lovnummerdato = "TSTZ"
+"r_dsm_dedato" = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.case_category]
+id = "BIGINT"
+kategori = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.case_document]
+id = "BIGINT"
+sagid = "BIGINT"
+dokumentid = "BIGINT"
+rolleid = "BIGINT"
+bilagsnummer = "VARCHAR"
+frigivelsesdato = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.case_document_role]
+id = "BIGINT"
+rolle = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.case_status]
+id = "BIGINT"
+status = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.case_step]
+id = "BIGINT"
+sagid = "BIGINT"
+statusid = "BIGINT"
+typeid = "BIGINT"
+titel = "VARCHAR"
+dato = "TSTZ"
+folketingstidende = "VARCHAR"
+folketingstidendesidenummer = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.case_step_document]
+id = "BIGINT"
+sagstrinid = "BIGINT"
+dokumentid = "BIGINT"
+opdateringsdato = "TSTZ"
+
+[tables.case_step_status]
+id = "BIGINT"
+status = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.case_step_type]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.case_type]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.document]
+id = "BIGINT"
+typeid = "BIGINT"
+statusid = "BIGINT"
+kategoriid = "BIGINT"
+titel = "VARCHAR"
+dato = "TSTZ"
+frigivelsesdato = "TSTZ"
+modtagelsesdato = "TSTZ"
+grundnotatstatus = "VARCHAR"
+offentlighedskode = "VARCHAR"
+paragraf = "VARCHAR"
+paragrafnummer = "VARCHAR"
+procedurenummer = "VARCHAR"
+"sp_rgsm_lsid" = "BIGINT"
+"sp_rgsm_lsordlyd" = "VARCHAR"
+"sp_rgsm_lstitel" = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.document_category]
+id = "BIGINT"
+kategori = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.document_change]
+id = "BIGINT"
+dokumentid = "BIGINT"
+dato = "TSTZ"
+begrundelse = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.document_status]
+id = "BIGINT"
+status = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.document_type]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.file]
+id = "BIGINT"
+dokumentid = "BIGINT"
+titel = "VARCHAR"
+filurl = "VARCHAR"
+format = "VARCHAR"
+variantkode = "VARCHAR"
+versionsdato = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.meeting]
+id = "BIGINT"
+typeid = "BIGINT"
+statusid = "BIGINT"
+periodeid = "BIGINT"
+titel = "VARCHAR"
+lokale = "VARCHAR"
+nummer = "VARCHAR"
+dagsordenurl = "VARCHAR"
+"starttidsbem_rkning" = "VARCHAR"
+offentlighedskode = "VARCHAR"
+dato = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.meeting_status]
+id = "BIGINT"
+status = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.meeting_type]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.member_vote_types]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.member_votes]
+id = "BIGINT"
+afstemningid = "BIGINT"
+"akt_rid" = "BIGINT"
+typeid = "BIGINT"
+opdateringsdato = "TSTZ"
+
+[tables.periods]
+id = "BIGINT"
+kode = "VARCHAR"
+titel = "VARCHAR"
+type = "VARCHAR"
+startdato = "TSTZ"
+slutdato = "TSTZ"
+opdateringsdato = "TSTZ"
+
+[tables.vote_types]
+id = "BIGINT"
+type = "VARCHAR"
+opdateringsdato = "TSTZ"
+
+[tables.votes]
+id = "BIGINT"
+nummer = "BIGINT"
+"m_deid" = "BIGINT"
+typeid = "BIGINT"
+sagstrinid = "BIGINT"
+vedtaget = "BOOLEAN"
+konklusion = "VARCHAR"
+kommentar = "VARCHAR"
+opdateringsdato = "TSTZ"

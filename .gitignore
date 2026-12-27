@@ -24,6 +24,7 @@ wheels/
 .installed.cfg
 *.egg
 .ipynb_checkpoints/
+
 # Virtual environments
 venv/
 ENV/
@@ -67,3 +68,6 @@ Thumbs.db
 #draw.io
 *.drawio.dtmp
 *.drawio.bkp
+
+# pdf extraction
+pdf_cache/

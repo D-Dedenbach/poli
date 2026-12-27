@@ -1,10 +1,8 @@
 <!--
-Sync Impact Report (2026-10-13)
-Version change: 1.2.4 → 1.3.0 (MINOR: new and materially changed rules)
-Modified principles: I (concrete rules), II (scope incl. PDFs), III (defines "raw"), IV (planned-test review at task creation, all tests pass at task completion), V (where docs live)
-Modified sections: artifact names aligned with Spec Kit (spec.md, plan.md, tasks.md); DB path fixed to data/data.duckdb; commands use `uv run`; versioning rules added
-Added: data protection and provenance rules, tech stack additions (Python, uv, pydantic)
-Follow-up: .opencode/commands/speckit.{tasks,implement}.md and tasks-template.md customized to enforce Principle IV
+Sync Impact Report (2026-12-27)
+Version change: 1.4.0 → 1.5.0 (MINOR: component repository workflows and licensing materially changed)
+Modified principle IV: test commands and paths now target component repositories and the root workspace
+Modified technology stack: pymupdf4llm AGPL note now applies to public poli and poli-ingestion repositories
 -->
 
 # Danish Politician Votes Constitution
@@ -28,9 +26,11 @@ Raw data is the data as loaded by dlt, plus the original PDF files. It MUST NOT 
 ### IV. Test-First Development
 Tests MUST be planned before implementation and MUST all pass before a task is complete. Test types:
 - Unit tests for plain Python code (not dlt/dbt)
-- API tests: `uv run pytest tests/api`
-- Ingestion tests: `uv run pytest tests/pipeline`
-- Data transformation tests: `uv run dbt test` (run from `dbt/`)
+- API tests: `uv run pytest tests/api` (from `components/api`)
+- Ingestion tests: `uv run pytest tests/pipeline` (from `components/ingestion`)
+- Data transformation tests: `uv run dbt test` (from `components/transform/dbt`)
+- Workspace tests: `uv run pytest tests/workspace` (from the root repository)
+- Component checks: `uv run python scripts/workspace.py check`
 
 **At task creation** (`/speckit.tasks`):
 - Every task in `tasks.md` MUST list at least one automated test, giving its file path, test name, and what it validates. Example: "`tests/pipeline/test_actors.py::test_parse_actor` verifies that an OData response is parsed into the pydantic model, mandatory fields are filled when present, and an error is raised when a mandatory field is missing."
@@ -57,6 +57,7 @@ Documentation MUST be updated in the same change as the code it describes:
 - **DuckDB** with **dbt** for storage and transformations
 - **FastAPI** for the API layer
 - **Reflex** for the frontend web application
+- **pymupdf4llm** (AGPL) for PDF-to-Markdown extraction in the PDF ingest pipeline (added 2026-12-11, feature 001_pdf_ingest_pipeline). AGPL note: `poli` and `poli-ingestion` are public repositories and AGPL-3.0 licensed.
 
 Adding or replacing a technology requires a constitution amendment.
 
@@ -83,4 +84,4 @@ Amendments require a documented change, maintainer approval, and a migration pla
 
 Prefer the simplest solution. Added complexity MUST be justified in `plan.md`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-10-01 | **Last Amended**: 2026-10-13
+**Version**: 1.5.0 | **Ratified**: 2026-10-01 | **Last Amended**: 2026-12-27
