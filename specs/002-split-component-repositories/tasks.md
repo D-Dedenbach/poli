@@ -119,11 +119,11 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 
 ### Webapp
 
-- [ ] T019 [P] [US2] Create `components/webapp` with `webapp/`, `rxconfig.py`, `assets/` and its own `pyproject.toml`; write characterization tests before changing code. First commit names the source commit and paths
+- [X] T019 [P] [US2] Create `components/webapp` with `webapp/`, `rxconfig.py`, `assets/` and its own `pyproject.toml`; write characterization tests before changing code. First commit names the source commit and paths
   - Tests: `components/webapp/tests/test_state.py::test_load_polls_parses_response` - JSON strings are decoded and numbers converted
   - Tests: `components/webapp/tests/test_state.py::test_load_polls_reports_error` - a failed request sets `error_message` and clears `is_loading`
   - Tests: `components/webapp/tests/test_app.py::test_app_imports` - the Reflex app imports
-- [ ] T020 [US2] In `components/webapp/webapp/states/poll_outcome_state.py`, read `POLI_API_URL` (default `http://localhost:5000`); add `contracts/consumed/polls-api.toml`
+- [X] T020 [US2] In `components/webapp/webapp/states/poll_outcome_state.py`, read `POLI_API_URL` (default `http://localhost:5000`); add `contracts/consumed/polls-api.toml`
   - Tests: `components/webapp/tests/test_config.py::test_api_url_default_and_override` - both URLs are used for the request
   - Tests: `components/webapp/tests/test_contracts.py::test_loader_needs_only_contract_fields` - a payload built only from the consumed contract loads
 - [ ] T021 [US2] Add `README.md` to `components/webapp`, scan, publish `D-Dedenbach/poli-webapp` and pin it
