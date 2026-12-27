@@ -88,7 +88,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 - [X] T010 [US2] Add `components/ingestion/contracts/raw.toml` and `pdf.toml` from the feature `contracts/`; the recorded samples hold a non-null value for every contract column (dlt creates no column for all-null values)
   - Tests: `components/ingestion/tests/pipeline/test_contracts.py::test_dlt_output_matches_raw_contract` - recorded OData samples run through the dlt resources into a temporary database, without network, produce every contract table, column and type
   - Tests: `components/ingestion/tests/pipeline/test_contracts.py::test_pdf_schema_matches_contract` - `ensure_schema` produces the `pdf` contract
-- [ ] T011 [US2] Add the AGPL-3.0 `LICENSE` and `README.md` to `components/ingestion`, scan, publish `D-Dedenbach/poli-ingestion` and pin it in `components.toml`
+- [X] T011 [US2] Add the AGPL-3.0 `LICENSE` and `README.md` to `components/ingestion`, scan, publish `D-Dedenbach/poli-ingestion` and pin it in `components.toml`
   - Tests: `tests/workspace/test_publish.py::test_fresh_clone_passes[ingestion]` - the pinned `rev`, cloned from GitHub into an empty directory, passes `uv sync` and its tests
 
 ### Transform
