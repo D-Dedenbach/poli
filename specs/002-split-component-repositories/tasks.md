@@ -31,7 +31,7 @@ description: "Task list for splitting poli into component repositories"
 
 - [X] T001 Amend `.specify/memory/constitution.md` (MINOR version bump, sync report) and `AGENTS.md`: ingestion tests run as `uv run pytest tests/pipeline` in `components/ingestion`, API tests as `uv run pytest tests/api` in `components/api`, `uv run dbt test` in `components/transform/dbt`, workspace tests as `uv run pytest tests/workspace` in the root; replace the `pymupdf4llm` AGPL note to say `poli` and `poli-ingestion` are public and licensed AGPL-3.0
   - Tests: N/A - documentation only
-- [ ] T002 Review the outstanding work with the user and commit it in logical commits (`document_extraction/`, `utils/db_connection.py`, `conftest.py`, `tests/document_extraction_tests/`, `dbt/`, `webapp/webapp.py`, `specs/`, Spec Kit files); check that no secret, database or PDF is staged
+- [X] T002 Review the outstanding work with the user and commit it in logical commits (`document_extraction/`, `utils/db_connection.py`, `conftest.py`, `tests/document_extraction_tests/`, `dbt/`, `webapp/webapp.py`, `specs/`, Spec Kit files); check that no secret, database or PDF is staged
   - Tests: `tests/workspace/test_repo_hygiene.py::test_no_secrets_database_or_pdf_tracked` - no `.env`, secret, `*.duckdb` or PDF file is tracked
   - Tests: `tests/document_extraction_tests/test_db_connection.py::test_connect_establishes_connection` - passes, together with the rest of `tests/document_extraction_tests`, on a fresh clone of the resulting commit
 
