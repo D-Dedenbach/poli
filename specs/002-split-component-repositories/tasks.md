@@ -105,14 +105,14 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 
 ### API
 
-- [ ] T015 [P] [US2] Create `components/api` with `backend/__init__.py`, `backend/run_api.py` and its own `pyproject.toml`; write characterization tests before changing code. First commit names the source commit and paths
+- [X] T015 [P] [US2] Create `components/api` with `backend/__init__.py`, `backend/run_api.py` and its own `pyproject.toml`; write characterization tests before changing code. First commit names the source commit and paths
   - Tests: `components/api/tests/api/test_polls.py::test_order_and_pagination` - order by `meeting_date` desc then `poll_id` desc, default limit 20, `limit` above 100 rejected, `skip` applied
   - Tests: `components/api/tests/api/test_polls.py::test_empty_result` - returns `[]`
   - Tests: `components/api/tests/api/test_votes.py::test_known_broken_endpoint_unchanged` - still fails on the missing `raw_app.app_votes`
-- [ ] T016 [US2] In `components/api/backend/run_api.py`, open `POLI_DB_PATH` read-only; fail if unset or missing
+- [X] T016 [US2] In `components/api/backend/run_api.py`, open `POLI_DB_PATH` read-only; fail if unset or missing
   - Tests: `components/api/tests/api/test_config.py::test_fails_when_unset_or_missing` - startup error and no file created
   - Tests: `components/api/tests/api/test_config.py::test_opens_read_only` - writes through the API connection fail
-- [ ] T017 [US2] Add `components/api/contracts/polls-api.toml` and `contracts/consumed/marts.toml`; build the test fixture from the consumed contract
+- [X] T017 [US2] Add `components/api/contracts/polls-api.toml` and `contracts/consumed/marts.toml`; build the test fixture from the consumed contract
   - Tests: `components/api/tests/api/test_contracts.py::test_response_matches_polls_api_contract` - response fields and types match
 - [ ] T018 [US2] Add `README.md` to `components/api`, scan, publish `D-Dedenbach/poli-api` and pin it
   - Tests: `tests/workspace/test_publish.py::test_fresh_clone_passes[api]` - the pinned `rev`, cloned from GitHub into an empty directory, passes `uv sync` and its tests
