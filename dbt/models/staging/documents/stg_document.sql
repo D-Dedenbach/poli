@@ -4,7 +4,7 @@ SELECT
     , D.frigivelsesdato AS date_released
     , D.grundnotatstatus AS reasoning_memo
     , D.kategoriid AS category_id
-    , C.kategori AS category_id
+    , C.kategori AS category
     , D.modtagelsesdato AS date_received
     , D.offentlighedskode AS public
     , D.opdateringsdato AS updated_at

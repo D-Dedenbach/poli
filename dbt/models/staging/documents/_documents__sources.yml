@@ -215,3 +215,27 @@ sources:
             description: Last update timestamp
             tests:
               - not_null
+      - name: document_version
+        description: Append-only extracted PDF versions written by document_extraction/
+      - name: processing_attempt
+        description: Append-only log of each extraction attempt
+  - name: pdf
+    database: data
+    schema: pdf
+    tables:
+      - name: document_version
+        description: Append-only PDF extraction versions (idempotency key = file_id, content_hash, extractor_name, extractor_version, extractor_config_hash)
+        columns:
+          - name: file_id
+            tests: [not_null]
+          - name: content_hash
+            tests: [not_null]
+      - name: processing_attempt
+        description: Append-only processing attempt log (FR-018)
+        columns:
+          - name: file_id
+            tests: [not_null]
+          - name: status
+            tests:
+              - accepted_values:
+                  values: ['success', 'partial', 'failed_transient', 'failed_permanent', 'cancelled']
