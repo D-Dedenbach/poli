@@ -114,7 +114,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
   - Tests: `components/api/tests/api/test_config.py::test_opens_read_only` - writes through the API connection fail
 - [X] T017 [US2] Add `components/api/contracts/polls-api.toml` and `contracts/consumed/marts.toml`; build the test fixture from the consumed contract
   - Tests: `components/api/tests/api/test_contracts.py::test_response_matches_polls_api_contract` - response fields and types match
-- [ ] T018 [US2] Add `README.md` to `components/api`, scan, publish `D-Dedenbach/poli-api` and pin it
+- [X] T018 [US2] Add `README.md` to `components/api`, scan, publish `D-Dedenbach/poli-api` and pin it
   - Tests: `tests/workspace/test_publish.py::test_fresh_clone_passes[api]` - the pinned `rev`, cloned from GitHub into an empty directory, passes `uv sync` and its tests
 
 ### Webapp
