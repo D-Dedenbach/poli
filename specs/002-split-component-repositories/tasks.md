@@ -126,7 +126,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 - [X] T020 [US2] In `components/webapp/webapp/states/poll_outcome_state.py`, read `POLI_API_URL` (default `http://localhost:5000`); add `contracts/consumed/polls-api.toml`
   - Tests: `components/webapp/tests/test_config.py::test_api_url_default_and_override` - both URLs are used for the request
   - Tests: `components/webapp/tests/test_contracts.py::test_loader_needs_only_contract_fields` - a payload built only from the consumed contract loads
-- [ ] T021 [US2] Add `README.md` to `components/webapp`, scan, publish `D-Dedenbach/poli-webapp` and pin it
+- [X] T021 [US2] Add `README.md` to `components/webapp`, scan, publish `D-Dedenbach/poli-webapp` and pin it
   - Tests: `tests/workspace/test_publish.py::test_fresh_clone_passes[webapp]` - the pinned `rev`, cloned from GitHub into an empty directory, passes `uv sync` and its tests
 
 **Checkpoint**: each component passes its tests alone. The original code is still in `poli`.
