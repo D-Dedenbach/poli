@@ -41,8 +41,6 @@ def poll_card(poll_dict: EnrichedPollData) -> rx.Component:
                 rx.spacer(),
                 width="100%"
             )
-           
-
 
         )
 
