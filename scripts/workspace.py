@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -99,14 +101,112 @@ def _read_contract(path: Path) -> dict[str, Any]:
     return result
 
 
+def env_command() -> None:
+    env_path = ROOT / ".env"
+    existing: dict[str, str] = {}
+    if env_path.is_file():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                existing[key] = value
+    existing.setdefault("POLI_DB_PATH", str(ROOT / "data" / "data.duckdb"))
+    existing.setdefault("POLI_PDF_CACHE_DIR", str(ROOT / "data" / "pdf_cache"))
+    existing.setdefault("POLI_API_URL", "http://localhost:5000")
+    env_path.write_text(
+        "".join(f"{key}={value}\n" for key, value in existing.items()),
+        encoding="utf-8",
+    )
+
+
+def sync_command(components: list[dict[str, Any]] | None = None, stdout: list | None = None) -> None:
+    manifest = components or load_manifest(ROOT / "components.toml")
+    for item in manifest:
+        path = Path(item["path"]) if Path(item["path"]).is_absolute() else ROOT / item["path"]
+        if path.exists():
+            status = subprocess.run(
+                ["git", "-C", str(path), "status", "--porcelain"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            if status:
+                print(f"{item['name']}: dirty, untouched")
+                continue
+        if not item.get("rev"):
+            print(f"{item['name']}: unpinned")
+            continue
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "clone", item["url"], str(path)], check=True)
+        subprocess.run(["git", "-C", str(path), "checkout", item["rev"]], check=True)
+
+
+def pin_command(name: str) -> str:
+    manifest_path = ROOT / "components.toml"
+    components = load_manifest(manifest_path)
+    item = next((component for component in components if component["name"] == name), None)
+    if item is None:
+        raise ValueError(f"unknown component: {name}")
+    path = Path(item["path"]) if Path(item["path"]).is_absolute() else ROOT / item["path"]
+    status = subprocess.run(
+        ["git", "-C", str(path), "status", "--porcelain"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if status:
+        raise ValueError(f"{name}: uncommitted changes")
+    head = subprocess.run(
+        ["git", "-C", str(path), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    upstream = subprocess.run(
+        ["git", "-C", str(path), "rev-parse", "--verify", "@{u}"],
+        capture_output=True,
+        text=True,
+    )
+    if upstream.returncode != 0:
+        raise ValueError(f"{name}: no upstream, unpushed changes")
+    unpushed = subprocess.run(
+        ["git", "-C", str(path), "rev-list", "@{u}..HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if unpushed:
+        raise ValueError(f"{name}: unpushed changes")
+
+    text = manifest_path.read_text(encoding="utf-8")
+    marker = f'url = "{item["url"]}"\n'
+    start = text.find(marker)
+    if start == -1:
+        raise ValueError(f"{name}: manifest entry not found")
+    rev_start = text.find("rev = ", start)
+    line_end = text.find("\n", rev_start)
+    text = text[:rev_start] + f'rev = "{head}"' + text[line_end:]
+    manifest_path.write_text(text, encoding="utf-8")
+    return head
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", nargs="?", choices=["status"])
+    parser.add_argument("command", nargs="?", choices=["env", "sync", "status", "pin"])
+    parser.add_argument("name", nargs="?")
     args = parser.parse_args(argv)
-    if args.command == "status":
+    if args.command == "env":
+        env_command()
+    elif args.command == "sync":
+        sync_command()
+    elif args.command == "status":
         manifest = load_manifest(ROOT / "components.toml")
         for item in manifest:
             print(item["name"], item["rev"] or "unpinned")
+    elif args.command == "pin":
+        if not args.name:
+            raise ValueError("pin requires a component name")
+        print(pin_command(args.name))
     return 0
 
 

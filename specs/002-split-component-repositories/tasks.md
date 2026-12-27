@@ -72,7 +72,7 @@ description: "Task list for splitting poli into component repositories"
 
 Every publish task writes a component `README.md` (prerequisites, setup, checks, expected output, inclusions and exclusions) and `.gitignore`, scans content and history for secrets, asks for confirmation, creates a public GitHub repository, pushes, and pins it with `uv run python scripts/workspace.py pin <name>`.
 
-- [ ] T007 [US2] Add `env`, `sync`, `status` and `pin` to `scripts/workspace.py` per `contracts/workspace-cli.md`: `env` writes absolute `POLI_DB_PATH` and `POLI_PDF_CACHE_DIR` plus `POLI_API_URL` to `.env`, keeping existing values; `sync` never discards local changes; `pin` fails on uncommitted or unpushed changes
+- [X] T007 [US2] Add `env`, `sync`, `status` and `pin` to `scripts/workspace.py` per `contracts/workspace-cli.md`: `env` writes absolute `POLI_DB_PATH` and `POLI_PDF_CACHE_DIR` plus `POLI_API_URL` to `.env`, keeping existing values; `sync` never discards local changes; `pin` fails on uncommitted or unpushed changes
   - Tests: `tests/workspace/test_cli.py::test_env_writes_absolute_paths_and_keeps_existing` - absolute paths are written and user values survive
   - Tests: `tests/workspace/test_cli.py::test_sync_checks_out_pin_and_skips_dirty` - clean clones move to the pin; dirty ones are untouched and reported
   - Tests: `tests/workspace/test_cli.py::test_pin_refuses_uncommitted_or_unpushed` - the manifest is unchanged in both cases
