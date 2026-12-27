@@ -1,0 +1,35 @@
+[[component]]
+name = "ingestion"
+path = "components/ingestion"
+url = "https://github.com/D-Dedenbach/poli-ingestion.git"
+rev = ""
+test = ["uv", "run", "pytest", "tests/pipeline"]
+provides = ["raw", "pdf"]
+consumes = []
+
+[[component]]
+name = "transform"
+path = "components/transform"
+url = "https://github.com/D-Dedenbach/poli-transform.git"
+rev = ""
+test = ["uv", "run", "pytest", "tests"]
+provides = ["marts"]
+consumes = ["raw", "pdf"]
+
+[[component]]
+name = "api"
+path = "components/api"
+url = "https://github.com/D-Dedenbach/poli-api.git"
+rev = ""
+test = ["uv", "run", "pytest", "tests/api"]
+provides = ["polls-api"]
+consumes = ["marts"]
+
+[[component]]
+name = "webapp"
+path = "components/webapp"
+url = "https://github.com/D-Dedenbach/poli-webapp.git"
+rev = ""
+test = ["uv", "run", "pytest", "tests"]
+provides = []
+consumes = ["polls-api"]

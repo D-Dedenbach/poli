@@ -51,12 +51,12 @@ description: "Task list for splitting poli into component repositories"
 
 **Independent test**: `uv run pytest tests/workspace/test_inventory.py tests/workspace/test_manifest.py tests/workspace/test_contracts.py`
 
-- [ ] T004 [P] [US1] Create `specs/002-split-component-repositories/inventory.toml` from the table in `data-model.md`: each path prefix maps to `ingestion`, `transform`, `api`, `webapp`, `root` or an exclusion with a reason
+- [X] T004 [P] [US1] Create `specs/002-split-component-repositories/inventory.toml` from the table in `data-model.md`: each path prefix maps to `ingestion`, `transform`, `api`, `webapp`, `root` or an exclusion with a reason
   - Tests: `tests/workspace/test_inventory.py::test_every_pre_split_file_has_one_destination` - every file in `git ls-tree -r pre-split` has a destination or explicit exclusion; only `utils/__init__.py` may have two
-- [ ] T005 [US1] Create `components.toml` and its loader in `scripts/workspace.py` (the loader uses the standard library only) per `contracts/components-manifest.md`: "`name` and `path` are unique; `rev` is a full SHA; every consumed name has exactly one provider". `rev` may be empty only until the component is first pinned
+- [X] T005 [US1] Create `components.toml` and its loader in `scripts/workspace.py` (the loader uses the standard library only) per `contracts/components-manifest.md`: "`name` and `path` are unique; `rev` is a full SHA; every consumed name has exactly one provider". `rev` may be empty only until the component is first pinned
   - Tests: `tests/workspace/test_manifest.py::test_loads_valid_manifest` - the four components load with url, path, rev, test, provides and consumes
   - Tests: `tests/workspace/test_manifest.py::test_rejects_invalid_manifest` - duplicate name or path, short SHA, missing provider and duplicate provider are rejected
-- [ ] T006 [US1] Add contract compatibility checking to `scripts/workspace.py` for `tables` and `fields` contracts: "the major versions are equal, the provider minor version is at least the consumer minor version, and every table/field the consumer lists exists in the provider file with the same type"
+- [X] T006 [US1] Add contract compatibility checking to `scripts/workspace.py` for `tables` and `fields` contracts: "the major versions are equal, the provider minor version is at least the consumer minor version, and every table/field the consumer lists exists in the provider file with the same type"
   - Tests: `tests/workspace/test_contracts.py::test_accepts_compatible_subset` - a consumer subset with equal major and older-or-equal minor passes
   - Tests: `tests/workspace/test_contracts.py::test_reports_every_incompatibility` - removed column, changed type, renamed API field, major bump and older provider minor are each reported
 
