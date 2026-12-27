@@ -100,7 +100,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 - [X] T013 [US2] Set `dbt/profiles.yml` to `env_var('POLI_DB_PATH')`; add `contracts/consumed/raw.toml`, `contracts/consumed/pdf.toml`, `contracts/marts.toml`; add `tests/conftest.py` that builds a fixture named `data.duckdb` (sources use `database: data`) from the consumed contracts with rows yielding at least one poll. Delete the unused `dbt/packages.yml` and `dbt/package-lock.yml` in `components/transform`
   - Tests: `components/transform/tests/test_dbt_build.py::test_seed_build_and_test_on_fixture` - `dbt seed`, `dbt build` and dbt tests succeed without `dbt_packages/`
   - Tests: `components/transform/tests/test_dbt_build.py::test_marts_match_contract` - `dev.app_poll_outcome` has every contract column and type
-- [ ] T014 [US2] Add `README.md` to `components/transform`, scan, publish `D-Dedenbach/poli-transform` and pin it
+- [X] T014 [US2] Add `README.md` to `components/transform`, scan, publish `D-Dedenbach/poli-transform` and pin it
   - Tests: `tests/workspace/test_publish.py::test_fresh_clone_passes[transform]` - the pinned `rev`, cloned from GitHub into an empty directory, passes `uv sync` and its tests
 
 ### API
