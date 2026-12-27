@@ -139,7 +139,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 
 **Independent test**: `uv run python scripts/workspace.py check` and `check --db` exit 0 on a fresh `sync`.
 
-- [ ] T022 [US3] Add `check` to `scripts/workspace.py`: all components present, clean and at the pinned `rev`; consumer contracts compatible; all lock files resolve the same DuckDB version
+- [X] T022 [US3] Add `check` to `scripts/workspace.py`: all components present, clean and at the pinned `rev`; consumer contracts compatible; all lock files resolve the same DuckDB version
   - Tests: `tests/workspace/test_check.py::test_reports_missing_dirty_or_unpinned` - each state is reported per component
   - Tests: `tests/workspace/test_check.py::test_reports_duckdb_version_mismatch` - differing lock versions fail
 - [ ] T023 [US3] Make `check` run each component's `test` command and report every failure

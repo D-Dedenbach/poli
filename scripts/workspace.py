@@ -190,9 +190,107 @@ def pin_command(name: str) -> str:
     return head
 
 
+def check_components(components: list[dict[str, Any]]) -> list[str]:
+    errors: list[str] = []
+    for item in components:
+        name = item["name"]
+        path = Path(item["path"]) if Path(item["path"]).is_absolute() else ROOT / item["path"]
+        if not path.is_dir():
+            errors.append(f"{name}: missing at {path}")
+            continue
+        rev = item.get("rev", "")
+        if not rev:
+            errors.append(f"{name}: unpinned")
+        status = subprocess.run(
+            ["git", "-C", str(path), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        if status:
+            errors.append(f"{name}: dirty")
+        if rev:
+            head = subprocess.run(
+                ["git", "-C", str(path), "rev-parse", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+            if head != rev:
+                errors.append(f"{name}: HEAD {head} differs from pinned rev {rev}")
+    return errors
+
+
+def duckdb_versions(lock_paths: list[Path]) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    for path in lock_paths:
+        if not path.is_file():
+            continue
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        for package in data.get("package", []):
+            if package.get("name") == "duckdb":
+                versions[str(path)] = package["version"]
+                break
+    return versions
+
+
+def contract_errors(components: list[dict[str, Any]]) -> list[str]:
+    errors: list[str] = []
+    provider_map: dict[str, dict[str, Any]] = {}
+    for item in components:
+        for contract_name in item.get("provides", []):
+            provider_map[contract_name] = item
+
+    for item in components:
+        base = ROOT / item["path"]
+        for contract_name in item.get("consumes", []):
+            provider = provider_map.get(contract_name)
+            if provider is None:
+                errors.append(f"{item['name']}: missing provider for {contract_name}")
+                continue
+            provider_path = (
+                ROOT
+                / provider["path"]
+                / "contracts"
+                / f"{contract_name}.toml"
+            )
+            consumer_path = base / "contracts" / "consumed" / f"{contract_name}.toml"
+            if not provider_path.is_file():
+                errors.append(f"{item['name']}: provider contract missing: {provider_path}")
+                continue
+            if not consumer_path.is_file():
+                errors.append(f"{item['name']}: consumer contract missing: {consumer_path}")
+                continue
+            provider_contract = _read_contract(provider_path)
+            consumer_contract = _read_contract(consumer_path)
+            for error in contract_compatibility(provider_contract, consumer_contract):
+                errors.append(f"{item['name']} consumes {contract_name}: {error}")
+    return errors
+
+
+def check_command() -> int:
+    components = load_manifest(ROOT / "components.toml")
+    errors = check_components(components)
+
+    lock_paths = [ROOT / item["path"] / "uv.lock" for item in components]
+    versions = duckdb_versions(lock_paths)
+    unique_versions = set(versions.values())
+    if len(unique_versions) > 1:
+        for lock_path, version in versions.items():
+            errors.append(f"DuckDB version mismatch: {lock_path} resolves {version}")
+
+    errors.extend(contract_errors(components))
+
+    if errors:
+        for error in errors:
+            print(error)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", nargs="?", choices=["env", "sync", "status", "pin"])
+    parser.add_argument("command", nargs="?", choices=["env", "sync", "status", "pin", "check"])
     parser.add_argument("name", nargs="?")
     args = parser.parse_args(argv)
     if args.command == "env":
@@ -207,6 +305,8 @@ def main(argv: list[str] | None = None) -> int:
         if not args.name:
             raise ValueError("pin requires a component name")
         print(pin_command(args.name))
+    elif args.command == "check":
+        return check_command()
     return 0
 
 
