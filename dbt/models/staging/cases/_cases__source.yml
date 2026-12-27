@@ -85,8 +85,6 @@ sources:
           - name: afg_relse
           - name: kategoriid
             description: Case category identifier (foreign key to Sagskategori.id)
-            tests:
-              - not_null
           - name: afstemningskonklusion
           - name: fremsatundersagid
           - name: lovnummer

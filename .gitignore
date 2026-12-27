@@ -71,3 +71,5 @@ Thumbs.db
 
 # pdf extraction
 pdf_cache/
+components/
+data/
