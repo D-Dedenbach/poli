@@ -5,8 +5,13 @@ import os
 import subprocess
 import sys
 import tomllib
+import time
+import urllib.request
+from urllib.error import HTTPError, URLError
 from pathlib import Path
 from typing import Any
+
+import duckdb
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -294,7 +299,7 @@ def run_component_tests(components: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
-def check_command() -> int:
+def check_command(db_only: bool = False, include_e2e: bool = False) -> int:
     components = load_manifest(ROOT / "components.toml")
     errors = check_components(components)
 
@@ -306,7 +311,20 @@ def check_command() -> int:
             errors.append(f"DuckDB version mismatch: {lock_path} resolves {version}")
 
     errors.extend(contract_errors(components))
-    errors.extend(run_component_tests(components))
+    if db_only:
+        errors.extend(check_database(ROOT / "data" / "data.duckdb"))
+    else:
+        errors.extend(run_component_tests(components))
+        if include_e2e:
+            fixture = ROOT / "data" / "verify" / "e2e" / "data.duckdb"
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            source = ROOT / "data" / "verify" / "baseline" / "data.duckdb"
+            if source.is_file():
+                import shutil
+                shutil.copy2(source, fixture)
+                errors.extend(end_to_end_check(fixture))
+            else:
+                errors.append("end-to-end baseline snapshot missing")
 
     if errors:
         for error in errors:
@@ -315,10 +333,149 @@ def check_command() -> int:
     return 0
 
 
+def _wait_for_url(url: str, timeout_seconds: float = 10.0) -> bytes:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=1) as response:
+                return response.read()
+        except (HTTPError, URLError, TimeoutError):
+            time.sleep(0.1)
+    raise RuntimeError(f"service did not become ready: {url}")
+
+
+def end_to_end_check(fixture_db: Path) -> list[str]:
+    errors: list[str] = []
+    profile_dir = fixture_db.parent / "profiles"
+    profile_dir.mkdir(parents=True, exist_ok=True)
+    profile_file = profile_dir / "profiles.yml"
+    profile_file.write_text(
+        "poli_transform:\n"
+        "  outputs:\n"
+        "    dev:\n"
+        "      type: duckdb\n"
+        f"      path: {fixture_db}\n"
+        "      threads: 1\n"
+        "      schema: dev\n"
+        "  target: dev\n",
+        encoding="utf-8",
+    )
+    dbt_result = subprocess.run(
+        [
+            "uv", "run", "dbt", "build",
+            "--project-dir", str(ROOT / "components" / "transform" / "dbt"),
+            "--profiles-dir", str(profile_dir),
+            "--target", "dev",
+        ],
+        cwd=ROOT,
+        env={**os.environ, "POLI_DB_PATH": str(fixture_db)},
+        capture_output=True,
+        text=True,
+    )
+    if dbt_result.returncode != 0:
+        detail = (dbt_result.stderr or dbt_result.stdout or "").strip().splitlines()
+        errors.append("end-to-end dbt build failed" + (f": {detail[-1]}" if detail else ""))
+        return errors
+
+    api_dir = ROOT / "components" / "api"
+    webapp_dir = ROOT / "components" / "webapp"
+    api_port = 50123
+    webapp_port = 50124
+    env = {**os.environ, "POLI_DB_PATH": str(fixture_db), "POLI_API_URL": f"http://127.0.0.1:{api_port}"}
+
+    api = subprocess.Popen(
+        ["uv", "run", "uvicorn", "backend.run_api:app", "--host", "127.0.0.1", "--port", str(api_port)],
+        cwd=api_dir,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    webapp = None
+    try:
+        _wait_for_url(f"http://127.0.0.1:{api_port}/openapi.json")
+        webapp = subprocess.Popen(
+            ["uv", "run", "uvicorn", "webapp.main:app", "--host", "127.0.0.1", "--port", str(webapp_port)],
+            cwd=webapp_dir,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        body = _wait_for_url(f"http://127.0.0.1:{webapp_port}/afstemninger")
+        if b'data-poll-id' not in body and b'Der er ingen afstemninger' not in body:
+            errors.append("end-to-end webapp did not render polls or empty state")
+    except Exception as exc:
+        errors.append(f"end-to-end service failure: {exc}")
+    finally:
+        if webapp is not None:
+            webapp.terminate()
+            webapp.wait(timeout=10)
+        api.terminate()
+        api.wait(timeout=10)
+    return errors
+
+
+def check_database(db_path: Path) -> list[str]:
+    errors: list[str] = []
+    if not db_path.is_file():
+        return [f"database missing: {db_path}"]
+
+    type_contract = {
+        "raw": ROOT / "specs" / "002-split-component-repositories" / "contracts" / "raw.toml",
+        "pdf": ROOT / "specs" / "002-split-component-repositories" / "contracts" / "pdf.toml",
+        "dev": ROOT / "specs" / "002-split-component-repositories" / "contracts" / "marts.toml",
+    }
+    try:
+        connection = duckdb.connect(str(db_path), read_only=True)
+    except Exception as exc:
+        return [f"database cannot be opened read-only: {exc}"]
+
+    try:
+        for label, contract_path in type_contract.items():
+            contract = _read_contract(contract_path)
+            for table_name, fields in contract.get("tables", {}).items():
+                full_name = f"{contract['schema']}.{table_name}"
+                row = connection.execute(
+                    "select count(*) from information_schema.tables where table_schema=? and table_name=?",
+                    [contract["schema"], table_name],
+                ).fetchone()
+                if not row or row[0] == 0:
+                    errors.append(f"missing table: {full_name}")
+                    continue
+                columns = {
+                    name: str(type_name).upper()
+                    for name, type_name in connection.execute(
+                        "select column_name, data_type from information_schema.columns where table_schema=? and table_name=?",
+                        [contract["schema"], table_name],
+                    ).fetchall()
+                }
+                for field_name, expected in fields.items():
+                    if field_name not in columns:
+                        errors.append(f"missing column: {full_name}.{field_name}")
+                        continue
+                    actual = columns[field_name]
+                    normalized_expected = expected
+                    if expected == "TSTZ":
+                        normalized_expected = "TIMESTAMP WITH TIME ZONE"
+                    if expected == "HUGEINT":
+                        normalized_expected = "HUGEINT"
+                    if expected == "JSON":
+                        normalized_expected = "JSON"
+                    if normalized_expected not in actual:
+                        errors.append(
+                            f"type mismatch: {full_name}.{field_name} expected {normalized_expected}, got {actual}"
+                        )
+    except Exception as exc:
+        errors.append(f"database contract check failed: {exc}")
+    finally:
+        connection.close()
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", nargs="?", choices=["env", "sync", "status", "pin", "check"])
     parser.add_argument("name", nargs="?")
+    parser.add_argument("--db", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "env":
         env_command()
@@ -333,7 +490,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("pin requires a component name")
         print(pin_command(args.name))
     elif args.command == "check":
-        return check_command()
+        return check_command(db_only=args.db, include_e2e=not args.db)
     return 0
 
 

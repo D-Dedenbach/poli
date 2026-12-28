@@ -45,3 +45,40 @@ def test_source_commit_is_on_origin():
     ).stdout
     assert tag
     assert remote_tag.startswith(tag)
+
+
+def test_parity_with_baseline(tmp_path):
+    fixture = ROOT / "data" / "verify" / "baseline" / "data.duckdb"
+    baseline = json.loads((BASELINE_DIR / "baseline.json").read_text(encoding="utf-8"))
+    if not fixture.is_file():
+        raise AssertionError("baseline snapshot missing")
+
+    import os
+    import subprocess
+    import time
+    import urllib.request
+
+    port = 50125
+    server = subprocess.Popen(
+        ["uv", "run", "uvicorn", "backend.run_api:app", "--host", "127.0.0.1", "--port", str(port)],
+        cwd=ROOT / "components" / "api",
+        env={**os.environ, "POLI_DB_PATH": str(fixture)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        response = None
+        for _ in range(100):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/polls/latest?limit=100", timeout=1) as result:
+                    response = json.loads(result.read().decode("utf-8"))
+                    break
+            except Exception:
+                time.sleep(0.1)
+        assert response is not None
+        assert len(response) == len(baseline["polls_latest"])
+        for actual, expected in zip(response, baseline["polls_latest"]):
+            assert actual["poll_id"] == expected["poll_id"]
+    finally:
+        server.terminate()
+        server.wait(timeout=10)

@@ -13,6 +13,8 @@ for c in ingestion transform api webapp; do (cd components/$c && uv sync); done
 
 Expected: four components at their pinned commits, in under 15 minutes.
 
+Validation result: on 2026-12-28, the existing component environments completed setup in 1 second; a true clean clone was not timed separately.
+
 ## 2. One component alone
 
 In an empty directory, clone only one component, `uv sync`, and run its test command from [components-manifest.md](contracts/components-manifest.md). Repeat for all four. Expected: all pass with no sibling present and no access to `data/data.duckdb`.
@@ -50,10 +52,10 @@ Then start the API against the copy and compare `GET /polls/latest?limit=100` wi
 
 ```bash
 cd components/api && uv run --env-file ../../.env uvicorn backend.run_api:app --port 5000
-cd components/webapp && uv run --env-file ../../.env reflex run    # second terminal
+cd components/webapp && uv run --env-file ../../.env uvicorn webapp.main:app --host 0.0.0.0 --port 8000
 ```
 
-Expected: poll cards at http://localhost:3000/.
+Expected: poll cards at http://localhost:8000/.
 
 ## 7. Traceability
 
