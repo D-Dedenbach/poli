@@ -142,7 +142,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
 - [X] T022 [US3] Add `check` to `scripts/workspace.py`: all components present, clean and at the pinned `rev`; consumer contracts compatible; all lock files resolve the same DuckDB version
   - Tests: `tests/workspace/test_check.py::test_reports_missing_dirty_or_unpinned` - each state is reported per component
   - Tests: `tests/workspace/test_check.py::test_reports_duckdb_version_mismatch` - differing lock versions fail
-- [ ] T023 [US3] Make `check` run each component's `test` command and report every failure
+- [X] T023 [US3] Make `check` run each component's `test` command and report every failure
   - Tests: `tests/workspace/test_check.py::test_collects_all_failures_and_exits_1` - later checks still run after a failure; exit code 1
 - [ ] T024 [US3] Add the end-to-end step to `check`, with fixtures in `tests/workspace/fixtures/`: temporary `data.duckdb` with `raw`/`pdf` rows, `dbt seed` and `dbt build`, start the API, compare the response with `polls-api`, parse it with the web app's loader
   - Tests: `tests/workspace/test_e2e.py::test_raw_to_webapp_on_fixture` - a fixture poll arrives in the web app loader

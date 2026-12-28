@@ -268,6 +268,32 @@ def contract_errors(components: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
+def run_component_tests(components: list[dict[str, Any]]) -> list[str]:
+    errors: list[str] = []
+    for item in components:
+        path = Path(item["path"]) if Path(item["path"]).is_absolute() else ROOT / item["path"]
+        if not path.is_dir():
+            errors.append(f"{item['name']}: test skipped because component is missing")
+            continue
+        command = item.get("test")
+        if not command:
+            continue
+        result = subprocess.run(
+            command,
+            cwd=path,
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout or "").strip()
+            if detail:
+                detail = detail.splitlines()[-1]
+            else:
+                detail = f"exit code {result.returncode}"
+            errors.append(f"{item['name']}: tests failed ({detail})")
+    return errors
+
+
 def check_command() -> int:
     components = load_manifest(ROOT / "components.toml")
     errors = check_components(components)
@@ -280,6 +306,7 @@ def check_command() -> int:
             errors.append(f"DuckDB version mismatch: {lock_path} resolves {version}")
 
     errors.extend(contract_errors(components))
+    errors.extend(run_component_tests(components))
 
     if errors:
         for error in errors:

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from scripts.workspace import check_components, duckdb_versions
+from scripts.workspace import check_components, duckdb_versions, run_component_tests, check_command
 
 
 def _git_repo(path: Path, rev: str = "no") -> None:
@@ -50,3 +50,34 @@ def test_reports_duckdb_version_mismatch(tmp_path):
         path.write_text(content, encoding="utf-8")
     result = duckdb_versions([path for path in locks])
     assert set(result.values()) == {"1.5.2", "1.4.4"}
+
+
+def test_collects_all_failures_and_exits_1(monkeypatch, tmp_path):
+    calls: list[str] = []
+
+    class Result:
+        def __init__(self, returncode: int, stderr: str = ""):
+            self.returncode = returncode
+            self.stderr = stderr
+            self.stdout = ""
+
+    def fake_run(args, **kwargs):
+        name = Path(kwargs["cwd"]).name
+        calls.append(name)
+        return Result(1 if name in {"api", "webapp"} else 0, "test failure")
+
+    monkeypatch.setattr("scripts.workspace.subprocess.run", fake_run)
+    for name in ("api", "webapp", "transform"):
+        (tmp_path / name).mkdir()
+    components = [
+        {"name": "api", "path": str(tmp_path / "api"), "test": ["uv", "run", "pytest", "tests/api"]},
+        {"name": "webapp", "path": str(tmp_path / "webapp"), "test": ["uv", "run", "pytest", "tests"]},
+        {"name": "transform", "path": str(tmp_path / "transform"), "test": ["uv", "run", "pytest", "tests"]},
+    ]
+    monkeypatch.setattr("scripts.workspace.load_manifest", lambda path: components)
+    monkeypatch.setattr("scripts.workspace.check_components", lambda items: [])
+    monkeypatch.setattr("scripts.workspace.duckdb_versions", lambda paths: {})
+    monkeypatch.setattr("scripts.workspace.contract_errors", lambda items: [])
+    exit_code = check_command()
+    assert calls == ["api", "webapp", "transform"]
+    assert exit_code == 1
