@@ -33,5 +33,23 @@ def test_every_pre_split_file_has_one_destination():
 
 
 def test_ingestion_files_and_history():
-    assert (ROOT / "document_extraction").is_dir()
-    assert (ROOT / "dlt_pipelines").is_dir()
+    assert not (ROOT / "document_extraction").exists()
+    assert not (ROOT / "dlt_pipelines").exists()
+
+
+def test_moved_paths_absent_from_root():
+    moved_roots = (
+        "dlt_pipelines",
+        "document_extraction",
+        "dbt",
+        "transform_scripts",
+        "backend",
+        "webapp",
+        "utils",
+        "conftest.py",
+        "rxconfig.py",
+        "assets",
+        "tests/document_extraction_tests",
+    )
+    for path in moved_roots:
+        assert not (ROOT / path).exists(), path

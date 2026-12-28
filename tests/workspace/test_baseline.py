@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 from pathlib import Path
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +17,8 @@ def sha256(path: Path) -> str:
 
 
 def test_capture_leaves_source_db_unchanged():
+    if not (ROOT / "backend" / "run_api.py").is_file():
+        pytest.skip("T027 removed the pre-split backend used by baseline capture")
     before = sha256(SOURCE_DB)
     subprocess.run(["uv", "run", "python", "scripts/capture_baseline.py"], cwd=ROOT, check=True)
     assert sha256(SOURCE_DB) == before

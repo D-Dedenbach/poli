@@ -150,7 +150,7 @@ Every publish task writes a component `README.md` (prerequisites, setup, checks,
   - Tests: `tests/workspace/test_check_db.py::test_reports_drift_without_writing` - a missing column is reported and the database is unchanged
 - [X] T026 [US3] Before removing anything, rebuild with `components/transform` on a copy of `data/verify/baseline/data.duckdb` (never the live database), serve it with `components/api` and compare with the baseline from T003
   - Tests: `tests/workspace/test_baseline.py::test_parity_with_baseline` - same polls (vote list order ignored) and same `raw` and `pdf` row counts
-- [ ] T027 [US3] Cut over the root after user confirmation and only when T022-T026 pass: `git rm` the moved code (including `conftest.py` and `rxconfig.py`) and reduce `pyproject.toml` and `uv.lock` to `duckdb==1.5.2`, plus `pytest` for development. `test_capture_leaves_source_db_unchanged` is skipped once `backend/` is gone. Commit together with T028 and T029
+- [X] T027 [US3] Cut over the root after user confirmation and only when T022-T026 pass: `git rm` the moved code (including `conftest.py` and `rxconfig.py`) and reduce `pyproject.toml` and `uv.lock` to `duckdb==1.5.2`, plus `pytest` for development. `test_capture_leaves_source_db_unchanged` is skipped once `backend/` is gone. Commit together with T028 and T029
   - Tests: `tests/workspace/test_inventory.py::test_moved_paths_absent_from_root` - no tracked root file has a component destination, apart from the root's own project files
 
 **Checkpoint**: the code is cut over. Rollback is reverting the cutover commit (T027-T029).
