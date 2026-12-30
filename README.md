@@ -28,10 +28,10 @@ cd components/api
 POLI_DB_PATH=$PWD/../../data/data.duckdb uv run uvicorn backend.run_api:app --port 5000
 
 cd components/webapp
-POLI_API_URL=http://localhost:5000 uv run uvicorn webapp.main:app --port 8000
+POLI_API_URL=http://localhost:5000 uv run uvicorn webapp.main:app --port 3000
 ```
 
-Open `http://localhost:8000/`.
+Open `http://localhost:3000/`.
 
 ## Verification
 

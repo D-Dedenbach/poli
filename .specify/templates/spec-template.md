@@ -103,6 +103,14 @@
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+## Visual Requirements *(include if feature has a user interface)*
+
+- **Reference**: [screenshot or mock-up, and which differences from it are acceptable]
+- **Theme**: [light, dark or both, and what a browser preferring the other one shows]
+- **Layout**: [maximum content width, card or component size, how many items fit on screen]
+- **Target browsers and widths**: [browsers, narrowest and widest window]
+- **Labels and colours**: [what each label shows, and meaningful colours]
+
 ## Success Criteria *(mandatory)*
 
 <!--

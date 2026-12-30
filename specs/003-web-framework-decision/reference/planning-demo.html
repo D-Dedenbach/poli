@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="da" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poli – udkast</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@6/dist/echarts.min.js"></script>
+</head>
+<body class="bg-base-200 min-h-screen">
+<div class="drawer lg:drawer-open">
+  <input id="nav" type="checkbox" class="drawer-toggle">
+
+  <div class="drawer-content">
+    <div class="navbar bg-base-100 shadow-sm lg:hidden">
+      <label for="nav" class="btn btn-ghost btn-square" aria-label="Menu">☰</label>
+      <span class="font-bold text-lg">Poli</span>
+    </div>
+
+    <main class="max-w-4xl mx-auto p-4 lg:p-8 space-y-5">
+      <header>
+        <h1 class="text-3xl font-bold">Seneste afstemninger</h1>
+        <p class="text-sm opacity-60">Udkast med opdigtede data</p>
+      </header>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <input id="search" type="search" class="input grow" placeholder="Søg i afstemninger…" aria-label="Søg">
+        <div class="join" id="filter">
+          <button class="btn join-item btn-neutral" data-f="">Alle</button>
+          <button class="btn join-item" data-f="Vedtaget">Vedtaget</button>
+          <button class="btn join-item" data-f="Forkastet">Forkastet</button>
+        </div>
+      </div>
+
+      <div id="cards" class="space-y-5"></div>
+    </main>
+  </div>
+
+  <div class="drawer-side z-10">
+    <label for="nav" class="drawer-overlay" aria-label="Luk menu"></label>
+    <aside class="bg-neutral text-neutral-content w-64 min-h-full p-4 flex flex-col">
+      <div class="text-2xl font-bold px-3 py-2">Poli</div>
+      <ul class="menu w-full px-0 text-base">
+        <li><a class="menu-active">Seneste afstemninger</a></li>
+      </ul>
+      <label class="mt-auto flex items-center gap-3 px-3 text-sm">
+        <input type="checkbox" class="toggle toggle-sm theme-controller" value="dark"> Mørkt tema
+      </label>
+    </aside>
+  </div>
+</div>
+
+<script>
+const COLORS = {S:'#a82721', V:'#254264', M:'#b48cd2', SF:'#e07ea8', DD:'#7896d2', LA:'#3fb2be',
+                KF:'#96b226', EL:'#e6801a', RV:'#733280', DF:'#eac73e', ALT:'#2b8738', NB:'#222222'};
+const list = s => Object.entries(s).map(([party, votes]) => ({party, votes}));
+
+const POLLS = [
+  {category:'Regeringsforslag', type:'Endelig vedtagelse', adopted:'Vedtaget', date:'26. februar 2026',
+   title:'Om fremme af projekter til fangst og lagring af CO2.', blank:0,
+   yes:list({S:38, V:14, M:9, SF:9, KF:6, RV:4, EL:5, ALT:3}), no:list({LA:8, DD:9, DF:8, NB:5}),
+   away:list({S:12, V:10, M:7, SF:6, DD:5, LA:7, KF:4, EL:5, DF:4, RV:3, ALT:3, NB:1})},
+  {category:'Beslutningsforslag', type:'Ændringsforslag', adopted:'Forkastet', date:'26. februar 2026',
+   title:'Om sænkelse af afgiften på elektricitet for husholdninger.', blank:2,
+   yes:list({LA:9, DD:10, DF:7, NB:3}), no:list({S:37, V:15, M:8, SF:9, KF:5, RV:4, EL:6, ALT:3}),
+   away:list({S:13, V:9, M:8, SF:6, DD:4, LA:6, KF:5, EL:4, DF:5, RV:3, ALT:3, NB:1})},
+  {category:'Regeringsforslag', type:'Endelig vedtagelse', adopted:'Vedtaget', date:'24. februar 2026',
+   title:'Om styrket indsats mod uroligheder ved fodboldkampe.', blank:2,
+   yes:list({S:38, V:14, M:8, SF:8, DD:9, LA:8, KF:6, RV:4, DF:8, NB:3}), no:list({EL:5, ALT:3, SF:1}),
+   away:list({S:12, V:10, M:8, SF:6, DD:5, LA:7, KF:4, EL:5, DF:4, RV:3, ALT:3, NB:1})},
+];
+const total = l => l.reduce((a, s) => a + s.votes, 0);
+const badge = a => a === 'Vedtaget' ? 'badge-success' : 'badge-error';
+
+document.getElementById('cards').innerHTML = POLLS.map((p, i) => `
+  <article class="card bg-base-100 shadow-sm hover:shadow-lg transition-shadow" data-adopted="${p.adopted}">
+    <div class="card-body">
+      <div class="flex flex-wrap gap-2">
+        <span class="badge badge-soft">${p.category}</span>
+        <span class="badge badge-soft badge-info">${p.type}</span>
+        <span class="badge badge-soft ${badge(p.adopted)}">${p.adopted}</span>
+      </div>
+      <div class="flex flex-wrap gap-x-4 items-baseline">
+        <time class="text-sm opacity-60">${p.date}</time>
+        <h2 class="card-title text-lg">${p.title}</h2>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2">
+        ${['vote', 'away'].map(k => `
+          <div class="relative h-72">
+            <div id="${k}${i}" class="w-full h-full"></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none ${k === 'vote' ? 'text-white' : ''}">
+              <div class="text-xs font-semibold tracking-widest opacity-70">RESULTAT</div>
+              ${k === 'vote' ? `
+                <div class="text-2xl font-bold"><span class="text-green-400">${total(p.yes)}</span> : <span class="text-red-400">${total(p.no)}</span></div>
+                <div class="text-xs font-semibold tracking-widest opacity-70">STEMTE BLANKT</div>
+                <div class="text-xl font-bold">${p.blank}</div>`
+              : `<div class="text-2xl">${total(p.away)}</div><div class="text-xs opacity-60">fraværende</div>`}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </article>`).join('');
+
+const slices = l => l.map(s => ({name:s.party, value:s.votes, itemStyle:{color:COLORS[s.party]}, label:{color:COLORS[s.party]}}));
+const tooltip = {trigger:'item', formatter:'<b>{b}</b> : {c}'};
+
+POLLS.forEach((p, i) => {
+  const share = total(p.yes) / (total(p.yes) + total(p.no));
+  const start = 180 - share * 180;   // keeps the "for" sector centred on the left
+  const vote = echarts.init(document.getElementById('vote' + i));
+  vote.setOption({tooltip, series:[
+    {type:'pie', radius:[0, '66%'], startAngle:start, clockwise:false, label:{show:false}, emphasis:{scale:false}, tooltip:{show:false},
+     data:[{value:total(p.yes), itemStyle:{color:'#243E26'}}, {value:total(p.no), itemStyle:{color:'#7F3333'}}]},
+    {type:'pie', radius:['67%', '75%'], startAngle:start, clockwise:false, labelLine:{show:false},
+     label:{formatter:'{c}', distanceToLabelLine:2}, data:slices([...p.yes, ...p.no])},
+  ]});
+  const away = echarts.init(document.getElementById('away' + i));
+  away.setOption({tooltip, series:[{type:'pie', radius:['60%', '75%'], startAngle:90, clockwise:false,
+    label:{show:false}, data:slices(p.away)}]});
+  new ResizeObserver(() => { vote.resize(); away.resize(); }).observe(vote.getDom());
+});
+
+let adopted = '';
+const apply = () => {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#cards article').forEach(c =>
+    c.hidden = !(c.textContent.toLowerCase().includes(q) && (!adopted || c.dataset.adopted === adopted)));
+};
+document.getElementById('search').oninput = apply;
+document.querySelectorAll('#filter button').forEach(b => b.onclick = () => {
+  adopted = b.dataset.f;
+  document.querySelectorAll('#filter button').forEach(x => x.classList.toggle('btn-neutral', x === b));
+  apply();
+});
+</script>
+</body>
+</html>

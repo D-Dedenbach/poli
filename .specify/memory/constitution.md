@@ -1,8 +1,7 @@
 <!--
 Sync Impact Report (2026-12-27)
-Version change: 1.4.0 → 1.5.0 (MINOR: component repository workflows and licensing materially changed)
-Modified principle IV: test commands and paths now target component repositories and the root workspace
-Modified technology stack: pymupdf4llm AGPL note now applies to public poli and poli-ingestion repositories
+Version change: 1.5.0 → 1.6.0 (MINOR: frontend technology materially changed)
+Modified technology stack: Reflex replaced with FastAPI, Jinja2, Tailwind CSS/daisyUI and Apache ECharts
 -->
 
 # Danish Politician Votes Constitution
@@ -56,7 +55,7 @@ Documentation MUST be updated in the same change as the code it describes:
 - **Custom Python** for PDF download and parsing, with **pydantic** models for parsed data
 - **DuckDB** with **dbt** for storage and transformations
 - **FastAPI** for the API layer
-- **Reflex** for the frontend web application
+- **FastAPI** with **Jinja2** templates, **Tailwind CSS** with **daisyUI**, and **Apache ECharts** for the web application
 - **pymupdf4llm** (AGPL) for PDF-to-Markdown extraction in the PDF ingest pipeline (added 2026-12-11, feature 001_pdf_ingest_pipeline). AGPL note: `poli` and `poli-ingestion` are public repositories and AGPL-3.0 licensed.
 
 Adding or replacing a technology requires a constitution amendment.
@@ -84,4 +83,4 @@ Amendments require a documented change, maintainer approval, and a migration pla
 
 Prefer the simplest solution. Added complexity MUST be justified in `plan.md`.
 
-**Version**: 1.5.0 | **Ratified**: 2026-10-01 | **Last Amended**: 2026-12-27
+**Version**: 1.6.0 | **Ratified**: 2026-10-01 | **Last Amended**: 2026-12-27

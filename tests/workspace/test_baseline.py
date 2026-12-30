@@ -73,7 +73,7 @@ def test_parity_with_baseline(tmp_path):
         response = None
         for _ in range(100):
             try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/polls/latest?limit=100", timeout=1) as result:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/v2/polls/latest?limit=100", timeout=1) as result:
                     response = json.loads(result.read().decode("utf-8"))
                     break
             except Exception:

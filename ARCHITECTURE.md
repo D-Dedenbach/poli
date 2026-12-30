@@ -47,7 +47,7 @@ POLI_DB_PATH=$PWD/../../data/data.duckdb uv run uvicorn backend.run_api:app --po
 
 # Terminal 2
 cd components/webapp
-POLI_API_URL=http://localhost:5000 uv run uvicorn webapp.main:app --port 8000
+POLI_API_URL=http://localhost:5000 uv run uvicorn webapp.main:app --port 3000
 ```
 
 ## Verification
@@ -57,7 +57,3 @@ uv run pytest tests/workspace
 uv run python scripts/workspace.py check
 uv run python scripts/workspace.py check --db
 ```
-
-## Migration leftovers
-
-Pre-split copies in the root remain for T027 cleanup: `dlt_pipelines/`, `document_extraction/`, `dbt/`, `transform_scripts/`, `backend/`, `webapp/`, `utils/`, and related test files. T027 removal requires explicit owner confirmation.
