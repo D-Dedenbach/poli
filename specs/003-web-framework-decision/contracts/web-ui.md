@@ -19,7 +19,7 @@ Follows "Poll Card Structure" in [spec.md](../spec.md). One `article` per poll w
 
 | Value | Display |
 |-------|---------|
-| Date | Danish, Europe/Copenhagen, e.g. `26. februar 2026 kl. 11.20` |
+| Date | Danish, Europe/Copenhagen, no time, e.g. `26. februar 2026` |
 | Outcome badge | `Vedtaget` green, `Forkastet` red, other grey; no quotes |
 | Segment tooltip | `PARTY : votes` |
 

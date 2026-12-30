@@ -127,9 +127,20 @@ Each card, top to bottom:
 **Right chart – absence**
 
 - Ring with a large empty centre, one segment per party in the party's colour, sized by absent members, without count labels.
-- Centre text: "RESULTAT", then the total number absent.
+- Centre text: "RESULTAT", the total number absent, then "fraværende".
 
 **Pointing at a segment** of the outer or absence ring shows "party abbreviation : votes".
+
+### Visual Requirements
+
+Added 2026-12-30 after the owner's review: the [planning demo](reference/planning-demo.html) ([desktop](reference/planning-demo-desktop.png), [phone](reference/planning-demo-phone.png)) is the visual target. The reference screenshot above defines only which data the cards show and how it is arranged.
+
+- **Frame**: dark navigation pane with the name "Poli"; on narrow screens a top bar with "☰" and "Poli". The current page's link is visibly highlighted.
+- **Cards**: white on a light grey page, soft shadow that grows on hover, no border, roomy padding, content up to 896 px wide.
+- **Card text**: pale tinted badges; small grey date without time; large bold title, moving below the date when there is no room beside it.
+- **Rings**: 288 px high, clean segments with a thin light separator; bright green and red centre numbers.
+- **Theme**: light. Targets: Firefox on the owner's computer, 360 px and wider.
+- **Not included**: the demo's search, outcome filter and dark theme (a later feature).
 
 ### Edge Cases
 

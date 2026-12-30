@@ -127,9 +127,13 @@ description: "Tasks for the web framework decision and web page foundation"
   - Stop the API before `dbt test`. Commit in `components/api` and `components/webapp`. Ask the owner for permission to push, then `git push -u origin 003-web-framework-decision` in both (pinning needs pushed commits). Then `uv run python scripts/workspace.py pin api` and `pin webapp`, and commit the root repository
   - Tests: `uv run pytest tests/api` (api), `uv run pytest tests` (webapp), `uv run pytest tests/pipeline` (ingestion), `uv run dbt test` (`components/transform/dbt`), `uv run pytest tests/workspace` and `uv run python scripts/workspace.py check` (root) - all pass
 
-- [ ] T018 Investigate why the built pages look worse than the HTML demo shown during feature planning (owner request at T014)
+- [X] T018 Investigate why the built pages look worse than the HTML demo shown during feature planning (owner request at T014)
   - Compare the [demo](reference/planning-demo.html) ([desktop](reference/planning-demo-desktop.png), [phone](reference/planning-demo-phone.png)) and the built pages side by side, explain the causes, and propose changes for the owner to decide on
   - Tests: N/A - investigation
+  - Result: same libraries, so not a framework limit. The demo was never recorded as the visual target; the build followed the old Reflex page. The demo also had invented short titles and out-of-scope search, filter and dark theme
+- [X] T019 Apply the demo's styling as listed under "Visual Requirements" in `spec.md`
+  - Owner approves one card with real data before the change is committed
+  - Tests: `components/webapp/tests/test_formatting.py` (date without time), `tests/test_poll_cards.py` (badges)
 
 ## Dependencies & Execution Order
 
