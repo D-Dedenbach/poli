@@ -1,7 +1,7 @@
 <!--
-Sync Impact Report (2026-12-27)
-Version change: 1.5.0 → 1.6.0 (MINOR: frontend technology materially changed)
-Modified technology stack: Reflex replaced with FastAPI, Jinja2, Tailwind CSS/daisyUI and Apache ECharts
+Sync Impact Report (2026-12-30)
+Version change: 1.6.0 → 1.7.0 (MINOR: web interaction and browser testing technologies added)
+Modified technology stack: htmx added to the web application; Playwright added for browser tests
 -->
 
 # Danish Politician Votes Constitution
@@ -30,6 +30,8 @@ Tests MUST be planned before implementation and MUST all pass before a task is c
 - Data transformation tests: `uv run dbt test` (from `components/transform/dbt`)
 - Workspace tests: `uv run pytest tests/workspace` (from the root repository)
 - Component checks: `uv run python scripts/workspace.py check`
+- Web browser tests are included in `uv run pytest tests` (from `components/webapp`).
+  Install their browser once with `uv run playwright install firefox`.
 
 **At task creation** (`/speckit.tasks`):
 - Every task in `tasks.md` MUST list at least one automated test, giving its file path, test name, and what it validates. Example: "`tests/pipeline/test_actors.py::test_parse_actor` verifies that an OData response is parsed into the pydantic model, mandatory fields are filled when present, and an error is raised when a mandatory field is missing."
@@ -55,7 +57,8 @@ Documentation MUST be updated in the same change as the code it describes:
 - **Custom Python** for PDF download and parsing, with **pydantic** models for parsed data
 - **DuckDB** with **dbt** for storage and transformations
 - **FastAPI** for the API layer
-- **FastAPI** with **Jinja2** templates, **Tailwind CSS** with **daisyUI**, and **Apache ECharts** for the web application
+- **FastAPI** with **Jinja2** templates, **Tailwind CSS** with **daisyUI**, **Apache ECharts**, and **htmx** for the web application
+- **Playwright** as a development dependency for web browser tests
 - **pymupdf4llm** (AGPL) for PDF-to-Markdown extraction in the PDF ingest pipeline (added 2026-12-11, feature 001_pdf_ingest_pipeline). AGPL note: `poli` and `poli-ingestion` are public repositories and AGPL-3.0 licensed.
 
 Adding or replacing a technology requires a constitution amendment.
@@ -83,4 +86,4 @@ Amendments require a documented change, maintainer approval, and a migration pla
 
 Prefer the simplest solution. Added complexity MUST be justified in `plan.md`.
 
-**Version**: 1.6.0 | **Ratified**: 2026-10-01 | **Last Amended**: 2026-12-27
+**Version**: 1.7.0 | **Ratified**: 2026-10-01 | **Last Amended**: 2026-12-30

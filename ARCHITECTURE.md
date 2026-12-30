@@ -13,6 +13,7 @@ flowchart TD
     TRA --> DEV[("data/data.duckdb<br/>dev marts")]
     DEV --> API["components/api<br/>FastAPI"]
     API --> WEB["components/webapp<br/>FastAPI + Jinja2"]
+    BROWSER["Browser<br/>htmx + ECharts"] <--> WEB
 ```
 
 ## Components
@@ -30,8 +31,13 @@ The root retains specs, coordination scripts, `components.toml`, `data/` and wor
 
 1. Ingestion writes raw OData and PDF records to `data/data.duckdb`.
 2. dbt reads raw data and builds staging, intermediary and app models.
-3. The API reads app marts read-only.
-4. The webapp calls the API and performs no database access or data transformations.
+3. The API reads app marts read-only. Poll list search, outcome filtering and
+   stable continuation happen in its DuckDB query.
+4. The webapp calls the API and performs no database access or data
+   transformations. It renders full pages and htmx card fragments.
+5. The browser adds older card fragments, stores the theme choice locally and
+   draws charts only near the visible screen. Playwright browser tests cover
+   those client behaviours in Firefox.
 
 The database is shared and must never be deleted or overwritten. Stop the API before dbt or ingestion writes.
 

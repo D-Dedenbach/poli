@@ -1,0 +1,44 @@
+# Replaces version 2.0 in both components:
+#   components/api/contracts/polls-api.toml
+#   components/webapp/contracts/consumed/polls-api.toml
+# 2.1 adds optional query parameters only; a request without them behaves as in 2.0.
+name = "polls-api"
+version = "2.1"
+provider = "api"
+endpoint = "GET /v2/polls/latest"
+# Response: JSON array ordered by meeting_date desc, poll_id desc.
+# Query:
+#   skip         int >= 0, default 0
+#   limit        1..100, default 20
+#   q            optional, at most 200 characters. Every space-separated word must occur
+#                (ignoring case) in case_title_short or case_title
+#   outcome      optional, 'Vedtaget' | 'Forkastet'
+#   before_date  optional ISO 8601 with offset   } together: only polls ordered after
+#   before_id    optional int                    } the poll with these two values
+# Errors: 422 invalid query (including only one of before_date/before_id);
+#         500 with a generic message (no database details).
+
+[fields]
+poll_id = "integer"
+poll_type = "string"
+meeting_date = "datetime-string"
+adopted = "string" # 'Vedtaget' | 'Forkastet'
+case_title_short = "string"
+case_category = "string"
+for_against_proportionality = "number-or-null"
+total_for_votes = "integer"
+total_against_votes = "integer"
+total_absent_votes = "integer"
+total_abstain_votes = "integer"
+for_against_votes = "slice-list"
+absent_votes = "slice-list"
+
+[slice_fields]
+party_abbr = "string"
+vote_type = "string" # 'For' | 'Imod' | 'Fravær'
+votes = "integer"
+fill = "string-or-null"
+
+# The `marts` contract (transform provides, api consumes) moves 1.0 -> 1.1 by adding
+#   case_title = "VARCHAR"
+# to [tables.app_poll_outcome]. No dbt model changes.
